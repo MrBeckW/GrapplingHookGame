@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c48afa3815917874d8653b7efa5bd866
+guid: 6c76b55849d772241a105f979ac04b38
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3864823813138328009
-    second: GeometryAtlas_0
+      213: -822000792890851427
+    second: GeometryAtlas 1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -117,6 +117,58 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 32, y: 32}
+        - {x: -32, y: 32}
+        - {x: -32, y: -32}
+        - {x: 32, y: -32}
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc069eb03bbb03541b1245f51992f31e
+      internalID: -1453371960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GeometryAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape:
+      - - {x: 32, y: 32}
+        - {x: -32, y: 32}
+        - {x: -32, y: -32}
+        - {x: 32, y: -32}
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52cd45ab48545f14b917eac72f63f41d
+      internalID: 477224064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GeometryAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 0
         y: 0
         width: 64
         height: 64
@@ -125,17 +177,20 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
-      tessellationDetail: -1
+      physicsShape:
+      - - {x: 32, y: 32}
+        - {x: -32, y: -32}
+        - {x: 32, y: -32}
+      tessellationDetail: 0
       bones: []
-      spriteID: 7365b6af7336d5ac0800000000000000
-      internalID: -3864823813138328009
+      spriteID: 3e079b80c33ad6342960e5dcf81aa6f0
+      internalID: 31814150
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: GeometryAtlas_1
+      name: GeometryAtlas_3
       rect:
         serializedVersion: 2
         x: 64
@@ -147,11 +202,14 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
-      physicsShape: []
+      physicsShape:
+      - - {x: 32, y: 32}
+        - {x: -32, y: -32}
+        - {x: 32, y: -32}
       tessellationDetail: 0
       bones: []
-      spriteID: f70d75da1f9dd304e9fdd72455ac7f59
-      internalID: -1139217951
+      spriteID: a7778a96c9f97d94eb2e10a50f8d0d3c
+      internalID: 564702136
       vertices: []
       indices: 
       edges: []
@@ -160,7 +218,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c4de330114703eb4998b11a01d147468
+    spriteID: fd226186a1d657b4c993e72455a3c41e
     internalID: 0
     vertices: []
     indices: 
@@ -172,8 +230,10 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      GeometryAtlas_0: -3864823813138328009
-      GeometryAtlas_1: -1139217951
+      GeometryAtlas_0: -1453371960
+      GeometryAtlas_1: 477224064
+      GeometryAtlas_2: 31814150
+      GeometryAtlas_3: 564702136
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

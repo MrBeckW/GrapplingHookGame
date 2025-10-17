@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: GeometryAtlas_1
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: -1139217951, guid: c48afa3815917874d8653b7efa5bd866, type: 3}
+  m_Sprite: {fileID: 477224064, guid: 6c76b55849d772241a105f979ac04b38, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
