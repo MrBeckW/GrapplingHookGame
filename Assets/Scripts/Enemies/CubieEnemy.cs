@@ -2,9 +2,11 @@ using UnityEngine;
 
 public abstract class CubieEnemy : BaseEnemy
 {
+    private float _moveScalar = 1f;
+
     protected float _moveDir = 1f;
 
-    protected float _targVel = 4f;
+    protected float _curMoveSpeed = 4f;
 
     protected float _curMoveWeight = 8f;
 
@@ -25,6 +27,9 @@ public abstract class CubieEnemy : BaseEnemy
     private float _airMoveWeight = 2f;
     protected float AirMoveWeight { get => _airMoveWeight; }
 
+    [SerializeField]
+    private float _maxJumpHeight = 8f;
+
     [Header("Collision Checks")]
 
     [SerializeField]
@@ -43,19 +48,21 @@ public abstract class CubieEnemy : BaseEnemy
     private Vector2 _wallCheckSize = new Vector2(0.1f, 1f);
     protected Vector2 WallCheckSize { get => _wallCheckSize; }
 
-    private void Update()
+    protected override void Update()
     {
+        base.Update();
+
         if (SpottedPlyr)
             Chase();
         else
             Patrol();
-
-        RB.linearVelocityX = Mathf.Lerp(RB.linearVelocityX, _targVel, _curMoveWeight * Time.deltaTime);
+        
+        RB.linearVelocityX = Mathf.Lerp(RB.linearVelocityX, _curMoveSpeed * _moveDir * _moveScalar, _curMoveWeight * Time.deltaTime);
     }
 
     private void Patrol()
     {
-        _targVel = _walkSpeed * _moveDir;
+        _curMoveSpeed = _walkSpeed;
 
         RaycastHit2D ledgeResults = SurfaceCheck(_ledgeCheckOffset, _ledgeCheckSize);
         RaycastHit2D wallResults = SurfaceCheck(_wallCheckOffset, _wallCheckSize);
@@ -70,6 +77,11 @@ public abstract class CubieEnemy : BaseEnemy
         }
         else
             _curMoveWeight = _airMoveWeight;
+    }
+
+    protected void Jump(float height)
+    {
+        RB.linearVelocityY = Mathf.Sqrt(2f * 9.8f * Mathf.Clamp(height, 0f, _maxJumpHeight));
     }
 
     protected virtual void Chase()
@@ -98,5 +110,17 @@ public abstract class CubieEnemy : BaseEnemy
 
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireCube(transform.position + (Vector3)GroundCheckOffset, GroundCheckSize);
+    }
+
+    public override void Hook()
+    {
+        base.Hook();
+        _moveScalar = 0.3f;
+    }
+
+    public override void Unhook()
+    {
+        base.Unhook();
+        _moveScalar = 1f;
     }
 }

@@ -12,10 +12,10 @@ public class Smartie : CubieEnemy
         if (ledgeResults.collider && Mathf.Abs(disp.x) > 0.1f)
         {
             _moveDir = Mathf.Ceil(Mathf.Clamp(disp.x, -1f, 1f));
-            _targVel = SprintSpeed * _moveDir;
+            _curMoveSpeed = SprintSpeed;
         }
         else
-            _targVel = 0f;
+            _curMoveSpeed = 0f;
 
         RaycastHit2D groundResults = SurfaceCheck(GroundCheckOffset, GroundCheckSize);
 

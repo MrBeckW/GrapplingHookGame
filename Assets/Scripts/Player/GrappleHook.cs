@@ -46,6 +46,8 @@ public class GrappleHook : MonoBehaviour
     [SerializeField]
     private TileManager _tileManager;
 
+    private BaseEnemy _hookedEnemy;
+
     private void Start()
     {
         _rb = GetComponent<Rigidbody2D>();
@@ -81,6 +83,11 @@ public class GrappleHook : MonoBehaviour
         }
         else if (_noHookLayer == (_noHookLayer | (1 << col.gameObject.layer)))
             return;
+
+
+        _hookedEnemy = col.GetComponent<BaseEnemy>();
+        if (_hookedEnemy)
+            _hookedEnemy.Hook();
 
         /*
          * Stop simulating the hook's rigid body.
@@ -133,5 +140,8 @@ public class GrappleHook : MonoBehaviour
         _rb.simulated = false;
         _sprite.enabled = false;
         _released = false;
+
+        if (_hookedEnemy)
+            _hookedEnemy.Unhook();
     }
 }

@@ -12,7 +12,10 @@ public class BoxCutter : BaseEnemy
             if (SpottedPlyr)
             {
                 Vector2 plyrDisp = Player.transform.position - transform.position;
-                Jump(plyrDisp.magnitude, Mathf.Atan2(plyrDisp.y, plyrDisp.x));
+                float plyrDist = plyrDisp.magnitude;
+                float plyrAngle = Mathf.Atan2(plyrDisp.y, plyrDisp.x);
+
+                RB.linearVelocity = new Vector2(plyrDist * Mathf.Cos(plyrAngle), plyrDist * Mathf.Sin(plyrAngle));
             }
         }
     }

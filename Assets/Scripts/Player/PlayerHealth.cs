@@ -15,13 +15,13 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField]
     private int _maxHealth;
 
-    private float _damageTimer;
-
     [SerializeField]
     private float _damageCooldown = 1f;
 
     [SerializeField]
-    private Color _damageColor = Color.gray;
+    private float _regenCooldown = 2f;
+
+    private Coroutine _curRoutine;
 
     private SpriteRenderer _sprite;
 
@@ -30,44 +30,63 @@ public class PlayerHealth : MonoBehaviour
     {
         _curPlayer = gameObject;
         _curHealth = _maxHealth;
-        _damageTimer = _damageCooldown;
         _sprite = GetComponent<SpriteRenderer>();
     }
 
-    private void Update()
+    private IEnumerator DamageRoutine()
     {
-        _damageTimer = Mathf.Clamp(_damageTimer + Time.deltaTime, 0f, _damageCooldown);
-
-        if (_damageTimer >= _damageCooldown)
+        while (true)
         {
-            if (_curDamagers > 0)
-            {
-                AddHealth(-1);
-                _damageTimer = 0f;
-            }
-            else if (_curHealth < _maxHealth)
-            {
-                AddHealth(1);
-                _damageTimer = 0f;
-            }
-
-            _sprite.color = Color.white;
+            AddHealth(-1);
+            yield return new WaitForSeconds(_damageCooldown);
         }
-        else
-            _sprite.color = _damageColor;
     }
 
-    private void AddHealth(int amount)
+    private IEnumerator RegenRoutine()
+    {
+        while (_curHealth < _maxHealth)
+        {
+            yield return new WaitForSeconds(_regenCooldown);
+            AddHealth(1);
+        }
+    }
+
+    public void AddDamager()
+    {
+        _curDamagers++;
+
+        if (_curDamagers == 1)
+        {
+            if (_curRoutine != null)
+                StopCoroutine(_curRoutine);
+
+            _curRoutine = StartCoroutine(DamageRoutine());
+        }
+    }
+
+    public void RemoveDamager()
+    {
+        _curDamagers--;
+
+        if (_curDamagers == 0 && _curHealth > 0)
+        {
+            if (_curRoutine != null)
+                StopCoroutine(_curRoutine);
+            
+            _curRoutine = StartCoroutine(RegenRoutine());
+        }
+    }
+
+    public void Kill()
+    {
+        SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void AddHealth(int amount)
     {
         _curHealth = Mathf.Clamp(_curHealth + amount, 0, _maxHealth);
-
+        print(_curHealth);
         if (_curHealth == 0)
-        {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex, LoadSceneMode.Single);
-        }
+            Kill();
     }
-
-    public void AddDamager() => _curDamagers++;
-
-    public void RemoveDamager() => _curDamagers--;
 }

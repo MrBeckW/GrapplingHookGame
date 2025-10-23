@@ -11,19 +11,19 @@ public class Dummie : CubieEnemy
         if (Mathf.Abs(disp.x) > 0.1f)
         {
             _moveDir = Mathf.Ceil(Mathf.Clamp(disp.x, -1f, 1f));
-            _targVel = SprintSpeed * _moveDir;
+            _curMoveSpeed = SprintSpeed;
         }
         else
-            _targVel = 0f;
-
+            _curMoveSpeed = 0f;
+        
         RaycastHit2D groundResults = SurfaceCheck(GroundCheckOffset, GroundCheckSize);
-
+        
         if (groundResults.collider)
         {
             _curMoveWeight = GroundMoveWeight;
 
-            if (Mathf.Abs(disp.x) <= 1.5f && disp.y >= 0f)
-                Jump(disp.y);
+            if (Mathf.Abs(disp.x) <= 1.5f && disp.y > 0f)
+                Jump(disp.y + 0.1f);
         }
         else
             _curMoveWeight = AirMoveWeight;

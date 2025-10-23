@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// The grapple gun the player uses to navigate.
@@ -63,16 +64,27 @@ public class GrappleGun : MonoBehaviour
     [SerializeField]
     private float _quickSwingForce = 14f;
 
+    [SerializeField]
+    private float _jointBodySwingScalar = 32f;
+
     /// <summary>
     /// The line used to represent the grapple's cable.
     /// </summary>
     private LineRenderer _line;
 
+    private float _hookForce;
+
+    [SerializeField]
+    private float _hookForceAdjSpeed = 64f;
+
     /// <summary>
     /// The force to apply to the hook when shooting the grapple gun.
     /// </summary>
     [SerializeField]
-    private float _hookForce = 4f;
+    private float _minHookForce = 4f;
+
+    [SerializeField]
+    private float _maxHookForce = 16f;
 
     [SerializeField]
     private LayerMask _blockLayer;
@@ -81,7 +93,6 @@ public class GrappleGun : MonoBehaviour
     /// <summary>
     /// The camera to get the mouse position from.
     /// </summary>
-    [SerializeField]
     private Camera _camera;
 
     /// <summary>
@@ -112,6 +123,14 @@ public class GrappleGun : MonoBehaviour
     /// </summary>
     private float _targetCamZoom;
 
+    [SerializeField]
+    private float _camLookExtent = 4f;
+
+    [SerializeField]
+    private float _camLookWeight = 4f;
+
+    private Vector2 _camLookPos;
+
     [Header("Bodies and Joints")]
     /// <summary>
     /// The hook the grapple gun uses to grapple towards and away from.
@@ -136,29 +155,34 @@ public class GrappleGun : MonoBehaviour
     /// <summary>
     /// The player's input actions.
     /// </summary>
-    private PlayerInput plyrInput;
+    private PlayerInput _plyrInput;
 
     private void Start()
     {
         // Get the line to use as the grapple's cable.
+        _camera = Camera.main;
+        _hookForce = (_maxHookForce + _minHookForce) / 2f;
         _line = GetComponent<LineRenderer>();
         _plyrCol = _plyrRB.GetComponent<BoxCollider2D>();
         _initCamZoom = _camera.orthographicSize;
         _targetCamZoom = _initCamZoom;
         _curReelSpeed = _slowReelSpeed;
-        
+
         // Initialize and enable the player input, and then bind the needed input functions.
-        plyrInput = new();
-        plyrInput.Enable();
-        plyrInput.Player.Grapple.performed += OnGrapple;
-        plyrInput.Player.StopGrappling.performed += OnStopGrappling;
-        plyrInput.Player.QuickMove.performed += OnQuickMove;
-        plyrInput.Player.QuickMove.canceled += OnSlowMove;
+        _plyrInput = new();
+        _plyrInput.Enable();
+        _plyrInput.Player.Grapple.performed += OnGrapple;
+        _plyrInput.Player.StopGrappling.performed += OnStopGrappling;
+        _plyrInput.Player.QuickMove.performed += OnQuickMove;
+        _plyrInput.Player.QuickMove.canceled += OnSlowMove;
     }
 
     // Update is called once per frame
     private void Update()
     {
+        float hookForceAdj = _plyrInput.Player.AdjustHookForce.ReadValue<float>();
+        _hookForce = Mathf.Clamp(_hookForce + hookForceAdj * _hookForceAdjSpeed * Time.deltaTime, _minHookForce, _maxHookForce);
+
         // Update the line's positions to that of the gun's and hook's current position.
         _line.SetPosition(0, transform.position);
         _line.SetPosition(1, _hook.transform.position);
@@ -180,7 +204,7 @@ public class GrappleGun : MonoBehaviour
             Swing();
 
             // If the grapple joint ever breaks and is disabled, then release the gun.
-            if (!_grappleJoint.enabled)
+            if (!_grappleJoint.enabled || !_grappleJoint.connectedBody)
                 StopGrappling();
         }
 
@@ -193,23 +217,44 @@ public class GrappleGun : MonoBehaviour
         // Lerp the camera's zoom to the currently targeted zoom value.
         _targetCamZoom = Mathf.Clamp(hookDist * _camZoomMargin, _initCamZoom, _camMaxZoom);
         _camera.orthographicSize = Mathf.Lerp(_camera.orthographicSize, _targetCamZoom, _camZoomWeight * Time.deltaTime);
+
+        Vector2 camLookTargPos = _plyrInput.Player.Look.ReadValue<Vector2>() * _camLookExtent;
+        _camLookPos = Vector2.Lerp(_camLookPos, camLookTargPos, _camLookWeight * Time.deltaTime);
+        _camera.transform.localPosition = new Vector3(_camLookPos.x, _camLookPos.y, _camera.transform.localPosition.z);
+    }
+
+    private void OnDestroy()
+    {
+        _plyrInput.Dispose();
     }
 
     private void Reel()
     {
         // Get the reel input and update the reel direction.
-        float reelInput = plyrInput.Player.Reel.ReadValue<float>();
+        float reelInput = _plyrInput.Player.Reel.ReadValue<float>();
         _reelDir = Mathf.Lerp(_reelDir, reelInput, _reelWeight * Time.deltaTime);
 
         // Update the grapple's distance and make sure to clamp it accordingly.
-        _grappleJoint.distance -= _reelDir * _curReelSpeed * Time.deltaTime;
+        float distToSub = _reelDir * _curReelSpeed * Time.deltaTime;
+        Vector2 hookDir = Vector3.Normalize(_hook.transform.position - transform.position);
+        RaycastHit2D result = Physics2D.BoxCast(transform.position, _plyrCol.size, 0f, hookDir * (distToSub > 0f ? 1f : -1f), Mathf.Abs(distToSub), _blockLayer);
+        
+        if (result.collider)
+        {
+            Vector2 newReelDir = hookDir * distToSub;
+            newReelDir.x *= Mathf.Abs(result.normal.x);
+            newReelDir.y *= Mathf.Abs(result.normal.y);
+            distToSub = newReelDir.magnitude;
+        }
+
+        _grappleJoint.distance -= distToSub;
         _grappleJoint.distance = Mathf.Clamp(_grappleJoint.distance, _minDist, _maxDist);
     }
 
     private void Swing()
     {
         // Get the swing input.
-        float swingInput = plyrInput.Player.Swing.ReadValue<float>();
+        float swingInput = _plyrInput.Player.Swing.ReadValue<float>();
 
         // If the swing input is not zero, then perform the calculations and actions needed.
         if (swingInput != 0f)
@@ -218,7 +263,11 @@ public class GrappleGun : MonoBehaviour
             Vector2 hookDir = Vector3.Normalize(_hook.transform.position - transform.position);
             float swingAngle = Mathf.Atan2(hookDir.y, hookDir.x) - Mathf.PI / 2f;
             Vector2 swingDir = new Vector3(Mathf.Cos(swingAngle), Mathf.Sin(swingAngle));
-            _plyrRB.AddForce(swingDir * swingInput * _curSwingForce * Time.deltaTime);
+            Vector2 swingForce = swingDir * swingInput * _curSwingForce;
+            _plyrRB.AddForce(swingForce * Time.deltaTime);
+
+            if (_grappleJoint.connectedBody)
+                _grappleJoint.connectedBody.AddForce(swingForce * _jointBodySwingScalar * Time.deltaTime);
         }
     }
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class LethalArea : MonoBehaviour
+public class PlayerLethalArea : MonoBehaviour
 {
     private void OnTriggerEnter2D(Collider2D collision)
     {

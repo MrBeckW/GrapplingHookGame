@@ -1,15 +1,25 @@
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
 public abstract class BaseEnemy : MonoBehaviour
 {
     private bool _spottedPlyr = false;
     protected bool SpottedPlyr { get => _spottedPlyr; }
-    
-    [SerializeField]
-    private float _maxJumpHeight = 8f;
-    protected float MaxJumpHeight { get => _maxJumpHeight; }
 
+    private float _curHealth;
+
+    [SerializeField]
+    private float _spotRadius = 16f;
+
+    [SerializeField]
+    private float _maxHealth = 25f;
+
+    [SerializeField]
+    private float _lethalImpactMag = 8f;
+
+    [SerializeField]
+    private float _impactDamageScalar = 1f;
+
+    [SerializeField]
     private Collider2D _player;
     protected Collider2D Player { get => _player; }
 
@@ -21,6 +31,8 @@ public abstract class BaseEnemy : MonoBehaviour
     private Vector2 _groundCheckSize = Vector2.one;
     protected Vector2 GroundCheckSize { get => _groundCheckSize; }
 
+    private Vector2 _prevVel = Vector2.zero;
+
     [SerializeField]
     private LayerMask _groundLayer;
     protected LayerMask GroundLayer { get => _groundLayer; }
@@ -31,14 +43,36 @@ public abstract class BaseEnemy : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
+        _curHealth = _maxHealth;
         _rb = GetComponent<Rigidbody2D>();
-        _player = PlayerHealth.CurPlayer.GetComponent<Collider2D>();
+
+        if (!_player)
+            _player = PlayerHealth.CurPlayer.GetComponent<Collider2D>();
     }
 
-    protected void Jump(float height, float angle = 0f)
+    protected virtual void Update()
     {
-        float jumpMag = Mathf.Sqrt(2f * 9.8f * Mathf.Clamp(height, 0f, _maxJumpHeight));
-        _rb.linearVelocity = new Vector2(jumpMag * Mathf.Cos(angle), jumpMag * Mathf.Sin(angle));
+        _spottedPlyr = Vector2.Distance(transform.position, _player.transform.position) <= _spotRadius;
+    }
+
+    private void FixedUpdate()
+    {
+        _prevVel = _rb.linearVelocity;
+    }
+
+    public void AddHealth(float amount)
+    {
+        _curHealth = Mathf.Clamp(_curHealth + amount, 0f, _maxHealth);
+        
+        if (_curHealth == 0f)
+        {
+            GrappleHook hook = transform.GetComponentInChildren<GrappleHook>();
+
+            if (hook)
+                hook.transform.parent = null;
+
+            Destroy(gameObject);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -51,9 +85,28 @@ public abstract class BaseEnemy : MonoBehaviour
         _spottedPlyr = false;
     }
 
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        float impactMag = _prevVel.magnitude;
+        GrappleHook hook = collision.gameObject.GetComponent<GrappleHook>();
+        
+        if (!hook && impactMag >= _lethalImpactMag)
+            AddHealth(-(impactMag - _lethalImpactMag) * _impactDamageScalar);
+    }
+
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireCube(transform.position + (Vector3)GroundCheckOffset, GroundCheckSize);
+    }
+
+    public virtual void Hook()
+    {
+
+    }
+
+    public virtual void Unhook()
+    {
+
     }
 }

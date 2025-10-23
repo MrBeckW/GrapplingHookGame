@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7377364747818706348}
   - component: {fileID: 7174627803989669720}
   - component: {fileID: 3656740337384233659}
+  - component: {fileID: 3667366267097047550}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -203,7 +204,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   _maxHealth: 3
   _damageCooldown: 1
-  _damageColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  _regenCooldown: 2
+--- !u!61 &3667366267097047550
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3438786412561212335}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.8, y: 0.8}
+  m_EdgeRadius: 0
 --- !u!1 &5448881154199600434
 GameObject:
   m_ObjectHideFlags: 0
@@ -503,14 +550,18 @@ MonoBehaviour:
   _quickReelSpeed: 16
   _slowSwingForce: 16
   _quickSwingForce: 64
-  _hookForce: 128
+  _jointBodySwingScalar: 32
+  _hookForceAdjSpeed: 64
+  _minHookForce: 4
+  _maxHookForce: 16
   _blockLayer:
     serializedVersion: 2
     m_Bits: 8
-  _camera: {fileID: 4085843864956691921}
   _camZoomWeight: 3
   _camMaxZoom: 32
   _camZoomMargin: 1.2
+  _camLookExtent: 4
+  _camLookWeight: 4
   _hook: {fileID: 0}
   _plyrRB: {fileID: 8391456781978126794}
   _grappleJoint: {fileID: 7174627803989669720}
